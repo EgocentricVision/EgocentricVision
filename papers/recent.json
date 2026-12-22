@@ -1,0 +1,58 @@
+[
+  {
+    "title": "Cooking beyond Frames: A Stereo Event Camera Dataset in the Kitchen",
+    "authors": "Chengming Feng, Hesam Araghi, Liming Zheng, Julien Dupeyroux, Xucong Zhang, Jan van Gemert, Nergis Tomen",
+    "conference": "ECCV",
+    "year": "2026",
+    "link": "https://eccv.ecva.net/virtual/2026/poster/5281"
+  },
+  {
+    "title": "EgoBlind: Towards Egocentric Visual Assistance for the Blind",
+    "authors": "Junbin Xiao, Nanxin Huang, Hao Qiu, Zhulin Tao, Xun Yang, Richang Hong, Meng Wang, Angela Yao",
+    "conference": "NeurIPS",
+    "year": "2025",
+    "link": "https://openreview.net/forum?id=aXFV0Z5cN2"
+  },
+  {
+    "title": "Robust Ego-Exo Correspondence with Long-Term Memory",
+    "authors": "Yijun Hu, Bing Fan, Xin Gu, Haiqing Ren, Dongfang Liu, Heng Fan, Libo Zhang",
+    "conference": "NeurIPS",
+    "year": "2025",
+    "link": "https://openreview.net/forum?id=YXcYD2nLmc"
+  },
+  {
+    "title": "In the Eye of MLLM: Benchmarking Egocentric Video Intent Understanding with Gaze-Guided Prompting",
+    "authors": "Taiying Peng, Jiacheng Hua, Miao Liu, Feng Lu",
+    "conference": "NeurIPS",
+    "year": "2025",
+    "link": "https://openreview.net/forum?id=YLxwj5YLb7"
+  },
+  {
+    "title": "Whole-Body Conditioned Egocentric Video Prediction",
+    "authors": "Yutong Bai, Danny Tran, Amir Bar, Yann LeCun, Trevor Darrell, Jitendra Malik",
+    "conference": "NeurIPS",
+    "year": "2025",
+    "link": "https://openreview.net/forum?id=XDTTwmjhAg"
+  },
+  {
+    "title": "EgoExoBench: A Benchmark for First- and Third-person View Video Understanding in MLLMs",
+    "authors": "Yuping He, Yifei Huang, Guo Chen, Baoqi Pei, Jilan Xu, Tong Lu, Jiangmiao Pang",
+    "conference": "NeurIPS",
+    "year": "2025",
+    "link": "https://openreview.net/forum?id=Tpb7uKAN3H"
+  },
+  {
+    "title": "VideoLucy: Deep Memory Backtracking for Long Video Understanding",
+    "authors": "Jialong Zuo, Yongtai Deng, Lingdong Kong, Jingkang Yang, Rui Jin, Yiwei Zhang, Nong Sang, Liang Pan, Ziwei Liu, Changxin Gao",
+    "conference": "NeurIPS",
+    "year": "2025",
+    "link": "https://openreview.net/forum?id=To7Rs2wsTd"
+  },
+  {
+    "title": "EOC-Bench: Can MLLMs Identify, Recall, and Forecast Objects in an Egocentric World?",
+    "authors": "Yuqian Yuan, Ronghao Dang, Long Li, Wentong Li, Dian Jiao, Xin Li, Deli Zhao, Fan Wang, Wenqiao Zhang, Jun Xiao, Yueting Zhuang",
+    "conference": "NeurIPS",
+    "year": "2025",
+    "link": "https://openreview.net/forum?id=Sm7RXgRx29"
+  }
+]
