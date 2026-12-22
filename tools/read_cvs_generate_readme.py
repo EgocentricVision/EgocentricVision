@@ -122,12 +122,16 @@ def add_git_command(df: pd.DataFrame):
             if not isinstance(link_page, float):
                 git_command += "(" + link_page + ")"
             short_description = short_description if short_description[-1] != "." else short_description[:-1]
-            git_command += "- " + short_description + "."
+            git_command += " - " + short_description + "."
 
         elif category == "Devices":
             git_command += "- [" + title + "]"
             if not isinstance(link_page, float):
                 git_command += "(" + link_page + ")"
+            if isinstance(short_description, str) and short_description.strip():
+                short_description = short_description.strip()
+                short_description = short_description if short_description[-1] != "." else short_description[:-1]
+                git_command += " - " + short_description + "."
 
 
 
@@ -150,7 +154,15 @@ class Egoindex:
     surveys = []
     papers = OrderedDict()
     challenges = []
-    devices = []
+    devices = OrderedDict()
+    device_types = [
+        "Research Glasses",
+        "AI / Camera Glasses",
+        "AR / MR Headsets and Display Glasses",
+        "Eye Trackers",
+        "Wearable Cameras and Lifelogging",
+        "Assistive Devices",
+    ]
 
     # sections
     papers["Action / Activity Recognition"] = OrderedDict()
@@ -255,7 +267,12 @@ class Egoindex:
     ) -> None:
         df_tmp = df.__deepcopy__()
         df_tmp = df_tmp[df_tmp["Category"] == "Devices"]
-        self.devices = list(df_tmp["Git Command"])
+        # Devices are grouped by the "Section" column (device type); rows without one go under "Other"
+        groups = OrderedDict((t, []) for t in self.device_types)
+        for _, row in df_tmp.iterrows():
+            device_type = row["Section"] if isinstance(row["Section"], str) and row["Section"].strip() else "Other"
+            groups.setdefault(device_type, []).append(row["Git Command"])
+        self.devices = OrderedDict((t, items) for t, items in groups.items() if items)
 
     def set_init_readme(self):
         self.init_readme += "# [Egocentric Vision](https://egocentricvision.github.io/EgocentricVision/)" + \
@@ -322,47 +339,11 @@ class Egoindex:
         self.body += "## Devices" + "\n"
         self.body += "" + "\n"
 
-        for element in self.devices:
-            self.body += element + "\n"
-            self.body += "" + "\n"
-
-
-df = pd.read_csv('egodata.csv')
-df = strip_dataframe(df)
-df = add_git_command(df)
-
-egoindex = Egoindex()
-egoindex.set_surveys(df=df)
-egoindex.set_papers(df=df)
-egoindex.set_challenges(df=df)
-egoindex.set_devices(df=df)
-
-egoindex.set_init_readme()
-
-print(egoindex.init_readme)
-egoindex.set_body()
-print(egoindex.body)
-
-readme = egoindex.init_readme + egoindex.body + egoindex.final
-
-# Store the OLD README.md -> README_OLD.md
-shutil.copyfile('./README.md', './README_OLD.md')
-
-# Update the current README.md file
-with open("./README.md", 'w') as file:
-    # Write the content to the file
-    file.write(readme)
-
-# Compute the difference 
-content1 = load_file_content('./README_OLD.md')
-content2 = load_file_content('./README.md')
-
-# Trova le differenze
-differences = find_differences(content1, content2)
-
-# Salva le differenze nel file di output
-save_differences(differences, './PAPERS_ADDED.md')
-print(f"Differenze salvate in './PAPERS_ADDED.md'")
+        for device_type, items in self.devices.items():
+            self.body += "### " + device_type + "\n"
+            for element in items:
+                self.body += element + "\n"
+                self.body += "" + "\n"
 
 
 def safe_year(value):
@@ -380,16 +361,20 @@ def build_recent_json(df, path='./recent.json', n=8):
     Rows with a missing/unparseable timestamp are skipped -- there's no reliable way
     to rank them, and most of the historic rows predate this column being filled in."""
     df_recent = df.copy()
-    df_recent['_ts'] = pd.to_datetime(
-        df_recent['Informazioni cronologiche'], format='mixed', dayfirst=True, errors='coerce'
-    )
-    df_recent = df_recent.dropna(subset=['_ts']).sort_values('_ts', ascending=False).head(n)
+    # Google Form timestamps come as "14/04/2026 11.37.39" or "23/11/2024, 18:05:30": normalise before parsing
+    timestamps = (df_recent['Informazioni cronologiche'].astype(str)
+                  .str.replace(',', '', regex=False)
+                  .str.replace(r'(\d{1,2})\.(\d{2})\.(\d{2})$', r'\1:\2:\3', regex=True))
+    df_recent['_ts'] = pd.to_datetime(timestamps, format='mixed', dayfirst=True, errors='coerce')
+    df_recent = df_recent.dropna(subset=['_ts']).sort_values('_ts', ascending=False)
 
     items = []
+    seen = set()
     for _, row in df_recent.iterrows():
         title = row.get('Title')
-        if not isinstance(title, str) or not title.strip():
+        if not isinstance(title, str) or not title.strip() or title.strip() in seen:
             continue
+        seen.add(title.strip())
         authors = row.get('Author list')
         authors = authors.strip() if isinstance(authors, str) else ''
         conference = row.get('Conference')
@@ -404,10 +389,55 @@ def build_recent_json(df, path='./recent.json', n=8):
             'year': safe_year(row.get('Year')),
             'link': link.strip() if isinstance(link, str) else '',
         })
+        if len(items) == n:
+            break
 
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(items, f, ensure_ascii=False, indent=2)
 
 
-build_recent_json(df)
-print("Recently-added highlights written to ./recent.json")
+
+def main():
+    df = pd.read_csv('egodata.csv')
+    df = strip_dataframe(df)
+    df = add_git_command(df)
+
+    egoindex = Egoindex()
+    egoindex.set_surveys(df=df)
+    egoindex.set_papers(df=df)
+    egoindex.set_challenges(df=df)
+    egoindex.set_devices(df=df)
+
+    egoindex.set_init_readme()
+
+    print(egoindex.init_readme)
+    egoindex.set_body()
+    print(egoindex.body)
+
+    readme = egoindex.init_readme + egoindex.body + egoindex.final
+
+    # Store the OLD README.md -> README_OLD.md
+    shutil.copyfile('./README.md', './README_OLD.md')
+
+    # Update the current README.md file
+    with open("./README.md", 'w') as file:
+        # Write the content to the file
+        file.write(readme)
+
+    # Compute the difference 
+    content1 = load_file_content('./README_OLD.md')
+    content2 = load_file_content('./README.md')
+
+    # Trova le differenze
+    differences = find_differences(content1, content2)
+
+    # Salva le differenze nel file di output
+    save_differences(differences, './PAPERS_ADDED.md')
+    print(f"Differenze salvate in './PAPERS_ADDED.md'")
+
+    build_recent_json(df)
+    print("Recently-added highlights written to ./recent.json")
+
+
+if __name__ == '__main__':
+    main()
